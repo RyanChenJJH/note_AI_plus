@@ -10,12 +10,13 @@ test('isToolInternalCwd: true for claude-mem observer-sessions cwd', () => {
   assert.equal(isToolInternalCwd('C:\\Users\\RyanC\\.claude-mem\\observer-sessions'), true);
 });
 
-test('isToolInternalCwd: true for a .claude worktree cwd', () => {
-  assert.equal(isToolInternalCwd('E:\\Work2\\proj\\.claude\\worktrees\\upbeat-buck-397c4e'), true);
+test('isToolInternalCwd: false for a .claude worktree cwd (real dev conversation, keep it)', () => {
+  // worktree 会话是真实开发对话，不应被当成工具内部排除（Round2 收窄）。
+  assert.equal(isToolInternalCwd('E:\\Work2\\proj\\.claude\\worktrees\\upbeat-buck-397c4e'), false);
 });
 
-test('isToolInternalCwd: true for a .codex internal cwd', () => {
-  assert.equal(isToolInternalCwd('C:\\Users\\RyanC\\.codex\\sessions'), true);
+test('isToolInternalCwd: false for a .codex cwd (real Codex sessions use a project cwd)', () => {
+  assert.equal(isToolInternalCwd('C:\\Users\\RyanC\\.codex\\sessions'), false);
 });
 
 test('isToolInternalCwd: handles forward slashes', () => {

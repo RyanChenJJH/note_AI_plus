@@ -1,29 +1,23 @@
 import { isObject } from '../util.ts';
 
 /**
- * 判断一个会话的工作目录是否属于「AI 工具内部目录」。
+ * 判断一个会话的工作目录是否属于「AI 工具内部目录」（应整段排除，非真实对话）。
  *
- * 这些目录里的 jsonl **不是**用户与 AI 的真实对话，而是工具自身产生的旁路会话，
- * 会被档案馆误当成对话展示（见 docs/AI对话档案馆/01-根因分析与修复方案.md）：
- *  - `…/.claude-mem/…`：claude-mem 的观察者 / 记忆 agent 会话（本机污染源，2300+ 个）
- *  - `…/.claude/<子目录>/…`：如 `.claude/worktrees/…` 的 agent 旁路
- *  - `…/.codex/…`：codex 内部
+ * Round2 收窄（docs/AI对话档案馆/04）：唯一确认的真噪音是 **claude-mem 的观察者 / 记忆
+ * agent 会话**（写在 `…/.claude-mem/observer-sessions/…`，本机 2300+ 个且实时增长）。
  *
- * 判定基于记录内部的 `cwd`（docs/03 §A.1/§D 早已确立「用 cwd，不反解目录名」）。
- * 分隔符归一、大小写不敏感，按「路径段」精确比较，避免 `.codex-experiments` 之类误伤：
- *  - 段等于 `.claude-mem` 或 `.codex` → 工具内部（出现在任意位置）
- *  - 段等于 `.claude` 且其后**还有**路径段 → 工具内部
- *    （`.claude` 作为末段时不算，避免误伤「项目根自带 .claude 配置目录」的边界）
+ * **不再**排除（属真实对话，用户要保留）：
+ *  - `.claude/worktrees/…`：git worktree 里的真实开发对话（第一轮误杀了它，导致
+ *    「给我提交 + 推送的步骤和命令」读不出，见 docs/04 Problem 2）；
+ *  - `.codex/…`：真实 Codex 会话的 cwd 是项目目录，本机不存在 `.codex` cwd 的真实会话。
+ *
+ * 判定基于记录内部 `cwd`（docs/03 §A.1/§D「用 cwd，不反解目录名」）；分隔符归一、
+ * 大小写不敏感、按「路径段」精确比较（`.claude-memo` 之类不会误伤）。
  */
 export function isToolInternalCwd(cwd: string): boolean {
   if (!cwd) return false;
   const segs = cwd.replace(/\\/g, '/').split('/').filter(Boolean).map((s) => s.toLowerCase());
-  for (let i = 0; i < segs.length; i++) {
-    const seg = segs[i];
-    if (seg === '.claude-mem' || seg === '.codex') return true;
-    if (seg === '.claude' && i < segs.length - 1) return true;
-  }
-  return false;
+  return segs.includes('.claude-mem');
 }
 
 /** claude-mem 注入「被观察的主会话上下文」时使用的专有标签（只出现在观察者会话的 user 文本里）。 */

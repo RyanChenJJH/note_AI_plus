@@ -6,12 +6,14 @@ import { parseSessionFile } from '../src/parser/index.ts';
 
 const ROOT = join(import.meta.dirname, 'fixtures', 'tool-internal');
 
-test('scanClaude: drops claude-mem observer & .claude worktree sessions, keeps real ones', () => {
+test('scanClaude: drops only claude-mem observer sessions; keeps real + worktree conversations', () => {
   const sessions = scanClaude(ROOT);
+  const ids = sessions.map((s) => s.id).sort();
 
-  assert.equal(sessions.length, 1); // observer-proj + worktree-proj 都被剔除
-  assert.equal(sessions[0].id, 'claude:real-1');
-  assert.equal(sessions[0].title, '给我提交 + 推送的步骤和命令，我手动提交');
+  // Round2：仅 claude-mem 观察者会话被剔除；worktree（真实开发对话）与普通会话都保留。
+  assert.equal(sessions.length, 2);
+  assert.deepEqual(ids, ['claude:real-1', 'claude:wt-1']);
+  assert.ok(!ids.includes('claude:obs-1'));
 });
 
 test('parseSessionFile: a claude-mem observer transcript yields zero rounds (content-marker)', () => {

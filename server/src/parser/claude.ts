@@ -1,6 +1,7 @@
 import type { NormalizedMessage, ParseOptions, PartialMeta } from '../types.ts';
 import { isObject } from '../util.ts';
 import { looksLikeClaudeMemTranscript } from '../sources/toolInternal.ts';
+import { isInjectedUserRecord, extractHumanQuestion, userContentText } from './humanQuestion.ts';
 
 /**
  * Claude Code 记录 → 归一化消息流 + 会话级元信息。
@@ -36,21 +37,12 @@ export function parseClaude(
     const message = isObject(rec.message) ? rec.message : undefined;
 
     if (rec.type === 'user' && message) {
-      const content = message.content;
-      // 字符串 content = 真人提问
-      if (typeof content === 'string') {
-        messages.push({ type: 'question', text: content, ts });
-      } else if (Array.isArray(content)) {
-        // 数组 content：含 tool_result = 工具结果回流，丢弃；
-        // 否则取其中的 text 块拼成真人提问。
-        const hasToolResult = content.some((b) => isObject(b) && b.type === 'tool_result');
-        if (!hasToolResult) {
-          const text = content
-            .filter((b): b is Record<string, unknown> => isObject(b) && b.type === 'text' && typeof b.text === 'string')
-            .map((b) => b.text as string)
-            .join('\n');
-          if (text) messages.push({ type: 'question', text, ts });
-        }
+      // 仅「真人提问」入列（docs/04 Problem 1）：排除注入(isMeta)、工具结果、命令脚手架、脚本输出；
+      // slash 命令则提取 <command-args> 里的真实请求。
+      if (!isInjectedUserRecord(rec)) {
+        const raw = userContentText(message.content);
+        const q = raw === null ? null : extractHumanQuestion(raw);
+        if (q) messages.push({ type: 'question', text: q, ts });
       }
     } else if (rec.type === 'assistant' && message) {
       const content = message.content;
