@@ -1,0 +1,2 @@
+{"type":"user","message":{"role":"user","content":"在 worktree 里跑一下测试"},"isSidechain":false,"timestamp":"2026-06-18T10:00:00.000Z","cwd":"E:\\Work2\\proj\\.claude\\worktrees\\wt-1","sessionId":"wt-1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"测试已通过"}]},"isSidechain":false,"timestamp":"2026-06-18T10:00:05.000Z","cwd":"E:\\Work2\\proj\\.claude\\worktrees\\wt-1","sessionId":"wt-1"}

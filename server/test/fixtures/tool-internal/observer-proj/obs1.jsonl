@@ -1,0 +1,5 @@
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-06-19T01:50:00.000Z","sessionId":"obs-1"}
+{"type":"user","message":{"role":"user","content":"You are a Claude-Mem, a specialized observer tool for creating searchable memory FOR FUTURE SESSIONS."},"timestamp":"2026-06-19T01:50:01.000Z","cwd":"C:\\Users\\RyanC\\.claude-mem\\observer-sessions","sessionId":"obs-1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Credit balance is too low"}]},"timestamp":"2026-06-19T01:50:02.000Z","cwd":"C:\\Users\\RyanC\\.claude-mem\\observer-sessions","sessionId":"obs-1"}
+{"type":"user","message":{"role":"user","content":"<observed_from_primary_session><user_request>给我提交 + 推送的步骤和命令，我手动提交</user_request></observed_from_primary_session>"},"timestamp":"2026-06-19T01:50:03.000Z","cwd":"C:\\Users\\RyanC\\.claude-mem\\observer-sessions","sessionId":"obs-1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Credit balance is too low"}]},"timestamp":"2026-06-19T01:50:04.000Z","cwd":"C:\\Users\\RyanC\\.claude-mem\\observer-sessions","sessionId":"obs-1"}

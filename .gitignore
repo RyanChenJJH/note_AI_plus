@@ -1,0 +1,42 @@
+# ───────── 依赖 / 构建产物 ─────────
+node_modules/
+**/node_modules/
+web/dist/
+dist/
+dist-ssr/
+
+# ───────── 机密与本地运行时状态（绝不入库；密钥放本地环境变量）─────────
+# AI 整理配置（含历史明文 key 位）；改用 config.example.json + 环境变量
+server/data/config.json
+# 资讯运行配置与备份（含 apiKey/apifyToken 位）；改用 news-config.example.json + 环境变量
+server/data/news-config.json
+server/data/news-config.*.bak.json
+# 资讯运行时状态（run 记录、摘要、运行期配置副本）
+server/data/news-runtime/
+# 已导出索引（本机个人状态）
+server/data/manifest.json
+# 导出自测临时目录
+server/data/_exports_test/
+
+# ───────── 本地工具 / 编辑器 / 临时 ─────────
+.claude/
+.codegraph/
+.ecc-backup/
+.ecc-local.json
+Temp/
+tmp/
+_smoke.*
+_scrub.*
+_verify.*
+
+# ───────── 日志 / 系统文件 ─────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# ───────── 保留（白名单提醒，仅注释说明，不生效）─────────
+# 保留：server/data/config.example.json、server/data/news-config.example.json（脱敏示例）

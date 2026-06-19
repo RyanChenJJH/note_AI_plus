@@ -1,0 +1,15 @@
+{
+  "exportDir": "E:\\path\\to\\your\\Obsidian\\00_收件箱",
+  "aiNotesDir": "E:\\path\\to\\your\\Obsidian\\02_AI对话记录",
+  "ai": {
+    "enabled": false,
+    "provider": "openai-compatible",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKey": "",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "model": "deepseek-chat",
+    "temperature": 0.3,
+    "timeoutMs": 60000,
+    "skillPath": "E:\\path\\to\\chenao-note-ai-skill"
+  }
+}
