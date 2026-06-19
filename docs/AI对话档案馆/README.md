@@ -6,7 +6,8 @@
 |---|---|
 | [`01-根因分析与修复方案.md`](01-根因分析与修复方案.md) | 四个问题的统一根因、证据链、三条工作线方案、决策与风险 |
 | [`02-阶段任务计划.md`](02-阶段任务计划.md) | 可实施的分阶段（P0/A/B/C/D）TDD 任务、验收标准、Git 与脱敏流程 |
+| [`03-实施日志.md`](03-实施日志.md) | 实施记录：改动、验证结果、踩坑（queue-operation 误杀）、Git 推送、后续可选项 |
 
 **一句话根因**：`scanClaude()` 递归扫描整个 `~/.claude/projects/`，把 claude-mem 的观察者会话（`cwd=…\.claude-mem\observer-sessions`）当成真实对话显示了。
 
-**状态**：⏳ 待用户确认 → 确认后按 `02` 实施。证据见 [`Temp/output.txt`](../../Temp/output.txt)。
+**状态**：✅ 已实施并推送公开远端（2026-06-19）。证据见 [`Temp/output.txt`](../../Temp/output.txt)。
