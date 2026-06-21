@@ -15,7 +15,8 @@ export interface SaveNewsRunOptions {
 export type NewsSaveReadResult = { ok: true; value: NewsSaveResult } | { ok: false; status: number; error: string };
 
 /**
- * 把已完成 run 的摘要原文保存到 saveDir（#9：零 Node 改写，逐字保存 Horizon 输出）。
+ * 把已完成 run 的摘要保存到 saveDir（#9：逐字保存 summaryPath 指向的内容）。
+ * 阶段12 起 summaryPath 可能指向 note_ai_plus 增强后的摘要（含原文折叠块），此处仍逐字落盘、不再二次注入。
  * 文件名 `日期_领域名[_语言].md`（多语言时才加语言后缀，#8/D2）。
  * 不传 domain/language 时保存全部领域 × 语言的摘要。
  */
@@ -41,7 +42,7 @@ export function saveNewsRunSummary(
   const files: NewsSavedFile[] = [];
   try {
     for (const summary of targets) {
-      const markdown = readFileSync(summary.summaryPath as string, 'utf8'); // 逐字保存，不分类、不注入正文（#9）
+      const markdown = readFileSync(summary.summaryPath as string, 'utf8'); // 逐字保存增强后的摘要，不再分类/二次注入（#9/阶段12）
       const filename = summaryFilename(datePrefix, summary, multiLang);
       const path = writeExport(markdown, cfg.saveDir, filename);
       files.push({ domain: summary.domain, language: summary.language, path });

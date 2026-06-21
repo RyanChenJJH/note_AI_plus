@@ -15,5 +15,14 @@
     "show": "node src/cli.ts show",
     "export": "node src/cli.ts export",
     "verify": "node src/cli.ts verify"
+  },
+  "dependencies": {
+    "@extractus/article-extractor": "^8.1.0",
+    "turndown": "^7.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/turndown": "^5.0.6",
+    "typescript": "^6.0.3"
   }
 }

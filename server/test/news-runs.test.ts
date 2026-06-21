@@ -411,3 +411,58 @@ test('GET /api/news/runs/:id: unknown run returns 404', async () => {
     rmSync(work, { recursive: true, force: true });
   }
 });
+
+test('NewsRunStore: 原文增强启用时 summaryPath 指向增强文件并记日志', async () => {
+  const work = tmp();
+  try {
+    const store = new NewsRunStore();
+    const augmentCalls: Array<{ src: string; dest: string }> = [];
+    const cfg = cfgWith(work, { ai: ['R01'] }); // originalText.enabled 默认 true
+    const created = store.start(
+      cfg,
+      { domains: ['ai'], languages: ['zh'], enrich: false },
+      {
+        runner: makeRunner(),
+        augmentSummaryFile: async (src: string, dest: string) => {
+          augmentCalls.push({ src, dest });
+          return { path: dest, total: 1, fetched: 1, failed: 0 };
+        },
+      },
+    );
+    const done = await waitForStoreRun(store, created.runId, (r) => r.status === 'succeeded');
+    const expectedDest = join(cfg.runtimeDir, 'news-summaries', `${created.runId}_ai_zh.md`);
+    assert.equal(done.summaries[0].summaryPath, expectedDest);
+    assert.equal(augmentCalls.length, 1);
+    assert.match(augmentCalls[0].src, /ai-zh\.md$/);
+    assert.match(done.logs.join('\n'), /原文增强/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('NewsRunStore: 原文增强关闭时保留 Horizon 原路径且不调用增强', async () => {
+  const work = tmp();
+  try {
+    const store = new NewsRunStore();
+    let called = false;
+    const cfg = cfgWith(work, { ai: ['R01'] }, (c) => {
+      c.originalText.enabled = false;
+    });
+    const created = store.start(
+      cfg,
+      { domains: ['ai'], languages: ['zh'], enrich: false },
+      {
+        runner: makeRunner(),
+        augmentSummaryFile: async (_src: string, dest: string) => {
+          called = true;
+          return { path: dest, total: 0, fetched: 0, failed: 0 };
+        },
+      },
+    );
+    const done = await waitForStoreRun(store, created.runId, (r) => r.status === 'succeeded');
+    assert.equal(called, false);
+    assert.match(String(done.summaries[0].summaryPath), /ai-zh\.md$/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});

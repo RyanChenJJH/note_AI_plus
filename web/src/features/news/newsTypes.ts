@@ -235,6 +235,15 @@ export interface NewsRedditSettings {
   fetchComments: number;
 }
 
+/** 阶段 12：资讯原文抓取归档参数（与 server/src/news/types.ts 对齐）。 */
+export interface NewsOriginalTextConfig {
+  enabled: boolean;
+  concurrency: number;
+  timeoutMs: number;
+  maxChars: number;
+  minChars: number;
+}
+
 export interface NewsConfig {
   version: 3;
   horizonPath: string;
@@ -248,6 +257,7 @@ export interface NewsConfig {
   twitter: NewsTwitterSettings;
   reddit: NewsRedditSettings;
   defaults: NewsRunDefaults;
+  originalText: NewsOriginalTextConfig;
 }
 
 export const NEWS_DOMAIN_IDS: NewsDomainId[] = ['ai', 'techdev', 'bizvc', 'policy'];

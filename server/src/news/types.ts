@@ -255,6 +255,20 @@ export interface NewsRedditSettings {
   fetchComments: number;
 }
 
+/** 阶段 12：资讯原文抓取归档参数（详见 docs/AI资讯获取/24）。 */
+export interface NewsOriginalTextConfig {
+  /** 是否在摘要生成后抓取并注入每条资讯的原文。 */
+  enabled: boolean;
+  /** 并发抓取上限（>=1）。 */
+  concurrency: number;
+  /** 单条抓取超时（ms，>=1000）。 */
+  timeoutMs: number;
+  /** 原文最大字数；0 = 不截断（>=0）。 */
+  maxChars: number;
+  /** 正文短于此字数判为抓取失败，走占位兜底（>=0）。 */
+  minChars: number;
+}
+
 export interface NewsConfig {
   version: 3;
   horizonPath: string;
@@ -268,6 +282,8 @@ export interface NewsConfig {
   twitter: NewsTwitterSettings;
   reddit: NewsRedditSettings;
   defaults: NewsRunDefaults;
+  /** 阶段 12：资讯原文抓取归档配置。 */
+  originalText: NewsOriginalTextConfig;
 }
 
 export const NEWS_DOMAIN_IDS: NewsDomainId[] = ['ai', 'techdev', 'bizvc', 'policy'];

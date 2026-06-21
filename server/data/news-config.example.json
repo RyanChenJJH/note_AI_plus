@@ -19,5 +19,13 @@
   "twitter": {
     "apifyToken": "",
     "apifyTokenEnv": "APIFY_TOKEN"
+  },
+  "originalText": {
+    "_comment": "阶段12：评分通过的资讯抓取原文并注入摘要。enabled=false 关闭；maxChars=0 表示完整不截断。",
+    "enabled": true,
+    "concurrency": 3,
+    "timeoutMs": 12000,
+    "maxChars": 0,
+    "minChars": 200
   }
 }

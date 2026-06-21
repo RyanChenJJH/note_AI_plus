@@ -17,6 +17,7 @@ import type { HorizonBridgeOptions, HorizonBridgeRunner } from './horizon.ts';
 import { domainNeedsRsshub } from './horizon.ts';
 import { ensureRsshubUp, type EnsureRsshubOptions, type EnsureRsshubResult } from './rsshub.ts';
 import { describeRsshubAdapter } from './rsshub-adapters.ts';
+import { augmentSummaryFile } from './original/augment.ts';
 import { NEWS_DOMAIN_IDS, NEWS_DOMAIN_NAMES } from './types.ts';
 import type {
   NewsConfig,
@@ -39,6 +40,8 @@ export interface NewsRunStartOptions extends HorizonBridgeOptions {
   runner?: HorizonBridgeRunner;
   /** 测试注入点：替换 RSSHub 就绪逻辑。 */
   ensureRsshub?: EnsureRsshubFn;
+  /** 测试注入点：替换原文增强（阶段12）。 */
+  augmentSummaryFile?: typeof augmentSummaryFile;
 }
 
 interface DomainOutcome {
@@ -273,15 +276,45 @@ export class NewsRunStore {
       const summary = await generateHorizonSummary(cfg, domain, horizonRunId, language, summaryStage, stageOptions());
       if (this.isCancelled(run)) return { summaries, cancelled: true };
       if (!summary.ok) return { summaries, error: bridgeMessage(summary.error, 'Horizon 摘要生成失败') };
-      summaries.push({
-        domain,
-        language,
-        summaryPath: typeof summary.data?.summary_path === 'string' ? summary.data.summary_path : undefined,
-        itemsUsed: numberOrUndefined(summary.data?.items_used),
-      });
+      let summaryPath = typeof summary.data?.summary_path === 'string' ? summary.data.summary_path : undefined;
       this.log(run, `[${label}] ${language} 摘要已生成${summary.data?.items_used !== undefined ? `（${summary.data.items_used} 条）` : ''}`);
+      if (summaryPath && cfg.originalText.enabled) {
+        summaryPath = await this.augmentOriginalText(run, cfg, domain, language, summaryPath, controller, opts);
+        if (this.isCancelled(run)) return { summaries, cancelled: true };
+      }
+      summaries.push({ domain, language, summaryPath, itemsUsed: numberOrUndefined(summary.data?.items_used) });
     }
     return { summaries };
+  }
+
+  /** 阶段12：对某领域×语言的摘要做原文增强，summaryPath 改指增强文件；失败回退原文件。 */
+  private async augmentOriginalText(
+    run: NewsRunState,
+    cfg: NewsConfig,
+    domain: NewsDomainId,
+    language: NewsLanguage,
+    srcPath: string,
+    controller: AbortController,
+    opts: NewsRunStartOptions,
+  ): Promise<string> {
+    const label = NEWS_DOMAIN_NAMES[domain];
+    const augment = opts.augmentSummaryFile ?? augmentSummaryFile;
+    const destPath = join(cfg.runtimeDir, 'news-summaries', `${run.runId}_${domain}_${language}.md`);
+    this.log(run, `[${label}] ${language} 开始抓取原文…`);
+    try {
+      const result = await augment(srcPath, destPath, {
+        concurrency: cfg.originalText.concurrency,
+        timeoutMs: cfg.originalText.timeoutMs,
+        maxChars: cfg.originalText.maxChars,
+        minChars: cfg.originalText.minChars,
+        signal: controller.signal,
+      });
+      this.log(run, `[${label}] ${language} 原文增强完成：成功 ${result.fetched}/${result.total}，失败 ${result.failed}`);
+      return result.path;
+    } catch (err) {
+      this.log(run, `[${label}] ${language} 原文增强失败，保留原摘要：${errorMessage(err)}`);
+      return srcPath;
+    }
   }
 
   /** 评分 → 筛选 → 富化；返回最终摘要来源阶段，失败/取消返回 null。 */

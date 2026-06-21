@@ -1,9 +1,12 @@
-import { useMemo } from 'react';
 import { CheckCircle2, FileText, LoaderCircle, ListTree, Save } from 'lucide-react';
+import Markdown, { type Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize from 'rehype-sanitize';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
-import { parseNewsMarkdown, tokenizeMarkdownInline, type NewsMarkdownBlock } from './newsMarkdown';
+import { newsMarkdownSchema } from './newsMarkdownSchema';
 import {
   NEWS_DOMAIN_NAMES,
   type NewsDomainId,
@@ -43,8 +46,6 @@ export function NewsMarkdownPreview({
 }) {
   const domains = previewDomains(run);
   const languages = previewLanguages(run, selectedDomain);
-  const blocks = useMemo(() => (preview ? parseNewsMarkdown(preview.markdown) : []), [preview]);
-  const tocByLine = useMemo(() => new Map(preview?.toc.map((item) => [item.line, item]) ?? []), [preview]);
 
   return (
     <section className="flex h-full min-h-[24rem] flex-col rounded-md border border-border bg-card">
@@ -133,11 +134,15 @@ export function NewsMarkdownPreview({
           <div className="mx-auto max-w-4xl space-y-4">
             {saveError && <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{saveError}</div>}
             {saveResult && <SavedFiles result={saveResult} />}
-            <article className="space-y-4">
-              {blocks.map((block, index) => (
-                <MarkdownBlock key={`${block.type}-${block.line}-${index}`} block={block} tocItem={tocByLine.get(block.line)} />
-              ))}
-            </article>
+            <div className="space-y-3 break-words">
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw, [rehypeSanitize, newsMarkdownSchema]]}
+                components={markdownComponents}
+              >
+                {preview.markdown}
+              </Markdown>
+            </div>
           </div>
         )}
       </div>
@@ -145,70 +150,37 @@ export function NewsMarkdownPreview({
   );
 }
 
-function MarkdownBlock({ block, tocItem }: { block: NewsMarkdownBlock; tocItem?: NewsMarkdownTocItem }) {
-  if (block.type === 'heading') {
-    const id = tocItem ? domId(tocItem.id) : block.anchor ? domId(block.anchor) : undefined;
-    const className = headingClassName(block.level);
-    if (block.level === 1) return <h1 id={id} className={className}>{block.text}</h1>;
-    if (block.level === 2) return <h2 id={id} className={className}>{block.text}</h2>;
-    if (block.level === 3) return <h3 id={id} className={className}>{block.text}</h3>;
-    return <h4 id={id} className={className}>{block.text}</h4>;
-  }
-
-  if (block.type === 'paragraph') {
-    return <p className="text-sm leading-7 text-foreground"><InlineText text={block.text} /></p>;
-  }
-
-  if (block.type === 'quote') {
-    return (
-      <blockquote className="border-l-2 border-accent/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-        <InlineText text={block.text} />
-      </blockquote>
-    );
-  }
-
-  if (block.type === 'list') {
-    const ListTag = block.ordered ? 'ol' : 'ul';
-    return (
-      <ListTag className={cn('space-y-1 pl-5 text-sm leading-7 text-foreground', block.ordered ? 'list-decimal' : 'list-disc')}>
-        {block.items.map((item, index) => (
-          <li key={`${index}-${item}`}><InlineText text={item} /></li>
-        ))}
-      </ListTag>
-    );
-  }
-
-  if (block.type === 'code') {
-    return (
-      <pre className="overflow-x-auto rounded-md bg-muted px-3 py-3 font-mono text-xs leading-6 text-foreground">
-        {block.language && <span className="mb-2 block text-muted-foreground">{block.language}</span>}
-        <code>{block.code}</code>
-      </pre>
-    );
-  }
-
-  return <hr className="border-border" />;
+/** react-markdown 给每个组件注入 hast `node`，DOM 元素不需要它 → 统一剥离。 */
+function omitNode<T extends { node?: unknown }>(props: T): Omit<T, 'node'> {
+  const { node, ...rest } = props;
+  void node;
+  return rest;
 }
 
-function InlineText({ text }: { text: string }) {
-  return (
-    <>
-      {tokenizeMarkdownInline(text).map((token, index) => {
-        if (token.type === 'code') {
-          return <code key={index} className="rounded bg-muted px-1 py-0.5 font-mono text-xs">{token.text}</code>;
-        }
-        if (token.type === 'link') {
-          return (
-            <a key={index} href={token.href} target="_blank" rel="noreferrer" className="text-accent underline-offset-4 hover:underline">
-              {token.text}
-            </a>
-          );
-        }
-        return <span key={index}>{token.text}</span>;
-      })}
-    </>
-  );
-}
+const markdownComponents: Components = {
+  h1: (props) => <h1 {...omitNode(props)} className="scroll-mt-16 font-serif text-2xl font-semibold leading-tight text-foreground" />,
+  h2: (props) => <h2 {...omitNode(props)} className="scroll-mt-16 pt-2 font-serif text-xl font-semibold leading-tight text-foreground" />,
+  h3: (props) => <h3 {...omitNode(props)} className="scroll-mt-16 pt-1 text-base font-semibold text-foreground" />,
+  h4: (props) => <h4 {...omitNode(props)} className="scroll-mt-16 pt-1 text-sm font-semibold text-foreground" />,
+  p: (props) => <p {...omitNode(props)} className="text-sm leading-7 text-foreground" />,
+  a: (props) => (
+    <a {...omitNode(props)} target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline-offset-4 hover:underline" />
+  ),
+  strong: (props) => <strong {...omitNode(props)} className="font-semibold text-foreground" />,
+  ul: (props) => <ul {...omitNode(props)} className="list-disc space-y-1 pl-5 text-sm leading-7 text-foreground" />,
+  ol: (props) => <ol {...omitNode(props)} className="list-decimal space-y-1 pl-5 text-sm leading-7 text-foreground" />,
+  li: (props) => <li {...omitNode(props)} className="marker:text-muted-foreground" />,
+  blockquote: (props) => (
+    <blockquote {...omitNode(props)} className="border-l-2 border-accent/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground" />
+  ),
+  code: (props) => <code {...omitNode(props)} className="rounded bg-muted px-1 py-0.5 font-mono text-xs" />,
+  pre: (props) => <pre {...omitNode(props)} className="overflow-x-auto rounded-md bg-muted px-3 py-3 font-mono text-xs leading-6 text-foreground" />,
+  hr: (props) => <hr {...omitNode(props)} className="border-border" />,
+  details: (props) => (
+    <details {...omitNode(props)} className="my-2 rounded-md border border-border bg-muted/20 px-3 py-2 text-sm leading-7 text-foreground" />
+  ),
+  summary: (props) => <summary {...omitNode(props)} className="cursor-pointer select-none font-semibold text-foreground" />,
+};
 
 function EmptyPreview({ text }: { text: string }) {
   return (
@@ -263,17 +235,7 @@ function languageLabel(language: NewsLanguage): string {
   return language === 'zh' ? '中文' : 'English';
 }
 
-function headingClassName(level: number): string {
-  if (level === 1) return 'scroll-mt-4 font-serif text-2xl font-semibold leading-tight text-foreground';
-  if (level === 2) return 'scroll-mt-4 pt-2 font-serif text-xl font-semibold leading-tight text-foreground';
-  if (level === 3) return 'scroll-mt-4 pt-1 text-base font-semibold text-foreground';
-  return 'scroll-mt-4 pt-1 text-sm font-semibold text-foreground';
-}
-
+/** 目录跳转：定位 rehype-raw 渲染出的 <a id="item-N"> 锚点（id 未加前缀，见 newsMarkdownSchema）。 */
 function scrollToTocItem(item: NewsMarkdownTocItem) {
-  document.getElementById(domId(item.id))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-}
-
-function domId(id: string): string {
-  return `news-md-${id}`;
+  document.getElementById(item.id)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }

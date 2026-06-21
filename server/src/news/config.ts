@@ -100,6 +100,13 @@ export function defaultNewsConfig(): NewsConfig {
       maxItemsForAi: 60,
       maxItemsForEnrich: 10,
     },
+    originalText: {
+      enabled: true, // 阶段12（已拍板）：默认开启原文抓取
+      concurrency: 3,
+      timeoutMs: 12000,
+      maxChars: 0, // 0 = 不截断（已拍板：完整存档）
+      minChars: 200,
+    },
   };
 }
 
@@ -143,11 +150,20 @@ export function mergeNewsConfig(old: NewsConfig, incoming: unknown): NewsConfig 
     next.reddit.fetchComments = clampInt(incoming.reddit.fetchComments, 0);
   }
   if (isObject(incoming.defaults)) mergeDefaults(next, incoming.defaults);
+  if (isObject(incoming.originalText)) mergeOriginalText(next, incoming.originalText);
   if (Array.isArray(incoming.domains)) next.domains = coerceDomains(incoming.domains, next.domains);
   if (Array.isArray(incoming.catalog)) next.catalog = coerceCatalog(incoming.catalog, next.catalog);
   if (isObject(incoming.selection)) next.selection = coerceSelection(incoming.selection, next.catalog);
 
   return next;
+}
+
+function mergeOriginalText(next: NewsConfig, o: Record<string, unknown>): void {
+  if (typeof o.enabled === 'boolean') next.originalText.enabled = o.enabled;
+  if (typeof o.concurrency === 'number') next.originalText.concurrency = minOne(o.concurrency);
+  if (typeof o.timeoutMs === 'number') next.originalText.timeoutMs = Math.max(1000, Math.floor(o.timeoutMs));
+  if (typeof o.maxChars === 'number') next.originalText.maxChars = clampInt(o.maxChars, 0);
+  if (typeof o.minChars === 'number') next.originalText.minChars = clampInt(o.minChars, 0);
 }
 
 function mergeAi(next: NewsConfig, ai: Record<string, unknown>): void {
