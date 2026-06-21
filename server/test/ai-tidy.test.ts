@@ -38,6 +38,7 @@ function cfg(over: Partial<AiConfig> = {}): AiConfig {
     provider: 'openai-compatible',
     baseUrl: 'https://api.example.com/v1',
     apiKey: 'KEY',
+    apiKeyEnv: 'TEST_API_KEY',
     model: 'm',
     temperature: 0.3,
     timeoutMs: 60000,
