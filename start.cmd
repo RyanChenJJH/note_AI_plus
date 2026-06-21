@@ -32,6 +32,10 @@ echo [AIDA] Checking web\dist ...
 if not exist "web\dist\index.html" (
   echo [AIDA] web\dist not found. Building frontend ...
   pushd web
+  if not exist "node_modules" (
+    echo [AIDA] Installing frontend dependencies ^(first run^) ...
+    call npm install
+  )
   call npm run build
   if errorlevel 1 (
     echo.
@@ -57,6 +61,13 @@ if not "%BUSY_PID%"=="" goto port_busy
 
 echo [AIDA] Starting backend on %BASE_URL% ...
 echo        Backend window title: AIDA-API
+
+if not exist "server\node_modules" (
+  echo [AIDA] Installing backend dependencies ^(first run^) ...
+  pushd server
+  call npm install
+  popd
+)
 
 start "AIDA-API" /D "%~dp0server" cmd /k "npm run serve"
 
