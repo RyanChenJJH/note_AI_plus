@@ -27,10 +27,17 @@ echo.
 echo [AIDA] Workspace: %CD%
 echo [AIDA] URL: %BASE_URL%
 if not "%AIDA_NEWS_BRIDGE_PYTHON%"=="" echo [AIDA] Horizon bridge Python: %AIDA_NEWS_BRIDGE_PYTHON%
-echo [AIDA] Checking web\dist ...
+echo [AIDA] Checking web\dist freshness ...
 
-if not exist "web\dist\index.html" (
-  echo [AIDA] web\dist not found. Building frontend ...
+REM Rebuild when web\dist is missing OR any frontend source is newer than the built
+REM index.html. The previous "build only if dist is missing" check left stale builds
+REM in place after source changes, so users kept seeing an outdated frontend.
+set "WEB_NEEDS_BUILD="
+powershell -NoProfile -Command "$d='web\dist\index.html'; if(-not(Test-Path $d)){exit 1}; $dt=(Get-Item $d).LastWriteTimeUtc; $f=@(Get-ChildItem -Recurse -File 'web\src' -ErrorAction SilentlyContinue); foreach($p in 'web\index.html','web\package.json','web\vite.config.ts','web\tsconfig.json','web\tsconfig.app.json'){ if(Test-Path $p){ $f+=Get-Item $p } }; $m=($f ^| Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum; if($m -ne $null -and $m -gt $dt){exit 1}; exit 0"
+if errorlevel 1 set "WEB_NEEDS_BUILD=1"
+
+if defined WEB_NEEDS_BUILD (
+  echo [AIDA] web\dist missing or stale. Building frontend ...
   pushd web
   if not exist "node_modules" (
     echo [AIDA] Installing frontend dependencies ^(first run^) ...
@@ -46,7 +53,7 @@ if not exist "web\dist\index.html" (
   )
   popd
 ) else (
-  echo [AIDA] web\dist exists. Skipping build.
+  echo [AIDA] web\dist is up to date. Skipping build.
 )
 
 echo.

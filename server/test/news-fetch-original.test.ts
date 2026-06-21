@@ -88,3 +88,70 @@ test('fetchOriginal: 提取器抛错 → ok:false（不崩溃）', async () => {
   assert.equal(res.ok, false);
   if (!res.ok) assert.match(res.reason, /boom|fetch/);
 });
+
+// 阶段 13 · 原文净化（N1/N2/N3）
+
+test('fetchOriginal: 去图片 — <img> 不出现在 markdown (N1)', async () => {
+  const html =
+    '<p>Intro paragraph that is sufficiently long for the minimum length check.</p>' +
+    '<img src="https://x.com/a.png" alt="pic">' +
+    '<p>After image, more body text to keep length safe.</p>';
+  const res = await fetchOriginal('https://example.com/a', { ...BASE, extractor: extractorReturning(html) });
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.doesNotMatch(res.markdown, /!\[/, '不应有 markdown 图片');
+    assert.doesNotMatch(res.markdown, /a\.png/, '不应有图片 URL');
+    assert.match(res.markdown, /Intro paragraph/);
+  }
+});
+
+test('fetchOriginal: 去表格 — 表格内容不出现 (N2)', async () => {
+  const html =
+    '<p>Body text long enough to pass the minimum length requirement for the test.</p>' +
+    '<table><tr><td>CELL_X</td><td>CELL_Y</td></tr></table>';
+  const res = await fetchOriginal('https://example.com/a', { ...BASE, extractor: extractorReturning(html) });
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.doesNotMatch(res.markdown, /CELL_X|CELL_Y/, '表格内容应被去除');
+    assert.doesNotMatch(res.markdown, /<table|<\/table>/, '不应残留原始表格 HTML');
+  }
+});
+
+test('fetchOriginal: 内联链接解包为纯文本 — 去链接保文字 (N3)', async () => {
+  const html =
+    '<p>See the <a href="https://ref.com/term">LoRA technique</a> for details, plus more body text to be safe.</p>';
+  const res = await fetchOriginal('https://example.com/a', { ...BASE, extractor: extractorReturning(html) });
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.match(res.markdown, /LoRA technique/, '链接文字应保留');
+    assert.doesNotMatch(res.markdown, /\]\(https?:\/\//, '不应有 markdown 链接');
+    assert.doesNotMatch(res.markdown, /ref\.com/, '不应有链接 URL');
+  }
+});
+
+test('fetchOriginal: 空文本链接/图片链接解包后不留空链接 (N3 边界)', async () => {
+  const html =
+    '<p>Body text that is long enough to pass the minimum length requirement here.</p>' +
+    '<h2><a href="https://x.com/anchor"></a>Heading Title</h2>' +
+    '<p><a href="https://x.com/img"><img src="https://x.com/p.png"></a></p>';
+  const res = await fetchOriginal('https://example.com/a', { ...BASE, extractor: extractorReturning(html) });
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.match(res.markdown, /Heading Title/, '标题文字应保留');
+    assert.doesNotMatch(res.markdown, /\]\(https?:\/\//, '不应有 markdown 链接');
+    assert.doesNotMatch(res.markdown, /!\[/, '图片应被去除');
+    assert.doesNotMatch(res.markdown, /\[\]\(\)/, '不应残留空链接');
+  }
+});
+
+test('fetchOriginal: 代码块保留（净化不误删代码，供 callout 折叠）', async () => {
+  const html =
+    '<p>Body text long enough to satisfy the minimum length for this test case here.</p>' +
+    '<pre><code>const x = 1;\nfoo(x);</code></pre>';
+  const res = await fetchOriginal('https://example.com/a', { ...BASE, extractor: extractorReturning(html) });
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.match(res.markdown, /const x = 1;/, '代码内容应保留');
+    assert.match(res.markdown, /```/, '围栏代码块应保留');
+  }
+});

@@ -46,7 +46,7 @@ test('augmentSummaryMarkdown: 为每条注入原文块，计数正确', async ()
   assert.equal(res.total, 2);
   assert.equal(res.fetched, 2);
   assert.equal(res.failed, 0);
-  assert.equal((res.markdown.match(/<summary>原文<\/summary>/g) ?? []).length, 2);
+  assert.equal((res.markdown.match(/> \[!quote\]- 原文/g) ?? []).length, 2);
   assert.match(res.markdown, /ORIG\[https:\/\/example\.com\/a\]/);
 });
 
@@ -55,7 +55,7 @@ test('augmentSummaryMarkdown: 原文落在参考链接之后、标签之前', as
   // 取第一条范围内的相对顺序
   const item1 = res.markdown.slice(0, res.markdown.indexOf('<a id="item-2"'));
   const idxRef = item1.indexOf('参考链接');
-  const idxOrig = item1.indexOf('<summary>原文</summary>');
+  const idxOrig = item1.indexOf('[!quote]- 原文');
   const idxTags = item1.indexOf('**标签**');
   assert.ok(idxRef >= 0 && idxOrig >= 0 && idxTags >= 0);
   assert.ok(idxRef < idxOrig, '原文应在参考链接之后');
@@ -75,7 +75,7 @@ test('augmentSummaryMarkdown: 抓取失败 → 占位块 + failed 计数', async
   const res = await augmentSummaryMarkdown(FIXTURE, { ...OPTS, fetcher: partial });
   assert.equal(res.fetched, 1);
   assert.equal(res.failed, 1);
-  assert.match(res.markdown, /<summary>原文（获取失败）<\/summary>/);
+  assert.match(res.markdown, /> \[!warning\]- 原文（获取失败）/);
 });
 
 test('augmentSummaryMarkdown: 已取消的 signal → 不抓取，原文不变', async () => {

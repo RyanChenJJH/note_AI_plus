@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 import { newsMarkdownSchema } from './newsMarkdownSchema';
+import { remarkCallout } from './remarkCallout';
 import {
   NEWS_DOMAIN_NAMES,
   type NewsDomainId,
@@ -136,7 +137,7 @@ export function NewsMarkdownPreview({
             {saveResult && <SavedFiles result={saveResult} />}
             <div className="space-y-3 break-words">
               <Markdown
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkCallout]}
                 rehypePlugins={[rehypeRaw, [rehypeSanitize, newsMarkdownSchema]]}
                 components={markdownComponents}
               >

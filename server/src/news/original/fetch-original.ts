@@ -30,6 +30,11 @@ const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
+// 阶段 13 · 原文净化：去图片/表格（N1/N2），把内联链接解包为纯文本（去链接保文字，N3）。
+// 用 addRule 而非 remove：turndown.remove() 对 void 元素 <img> 不生效（内建 image 规则优先），
+// 而 addRule 会前插、优先级最高，可可靠剥离。代码块不受影响（保留），供 callout 折叠归档。
+turndown.addRule('stripMedia', { filter: ['img', 'picture', 'figure', 'svg', 'table'], replacement: () => '' });
+turndown.addRule('unwrapInlineLinks', { filter: 'a', replacement: (content) => content });
 
 export async function fetchOriginal(url: string, opts: FetchOriginalOptions): Promise<FetchOriginalResult> {
   const guard = validateUrl(url);
