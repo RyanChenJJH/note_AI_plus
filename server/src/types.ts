@@ -101,6 +101,7 @@ export interface AiConfig {
   temperature: number;
   timeoutMs: number;
   skillPath: string; // 整理 skill 根目录（含 SKILL.md）；docs/15 §4
+  maxTokens?: number; // 可选：单次回复上限（推文成稿较长时使用）
 }
 
 /** 应用配置：两个导出目录 + AI 配置（docs/15 §1）。 */

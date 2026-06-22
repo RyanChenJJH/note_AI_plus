@@ -23,6 +23,7 @@ export const openaiCompatible: ChatProvider = {
         messages,
         temperature: cfg.temperature,
         stream: false,
+        ...(cfg.maxTokens ? { max_tokens: cfg.maxTokens } : {}),
       }),
     });
 
