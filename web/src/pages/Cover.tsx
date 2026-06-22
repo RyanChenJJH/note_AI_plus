@@ -35,7 +35,7 @@ export function Cover() {
         AI 本地工作台
       </h1>
       <p className="mt-4 max-w-md text-base text-muted-foreground sm:text-lg">
-        对话沉淀与资讯获取
+        对话沉淀 · 资讯获取 · 推文制作
       </p>
 
       <div className="mt-10 grid w-full max-w-xl gap-3 sm:grid-cols-3">
