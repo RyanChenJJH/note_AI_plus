@@ -5,5 +5,5 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  test: { environment: 'jsdom', globals: true },
+  test: { include: ['src/**/*.{test,spec}.{ts,tsx}'], environment: 'jsdom', globals: true },
 });
