@@ -73,20 +73,21 @@ export function buildMarkdown(
 
 /**
  * 把内容写入导出目录，返回最终绝对路径。
- * 目录不存在自动创建；文件名净化非法字符并补 .md；同名追加 (2)/(3)…（docs/05 §2）。
+ * 目录不存在自动创建；文件名净化非法字符并补扩展名；同名追加 (2)/(3)…（docs/05 §2）。
  */
-export function writeExport(content: string, dir: string, filename: string): string {
+export function writeExport(content: string, dir: string, filename: string, ext = '.md'): string {
   mkdirSync(dir, { recursive: true });
-  const target = resolveTarget(dir, filename);
+  const target = resolveTarget(dir, filename, ext);
   writeFileSync(target, content, 'utf8');
   return target;
 }
 
-function resolveTarget(dir: string, filename: string): string {
-  const base = filename.replace(/\.md$/i, '').replace(/[\\/:*?"<>|]/g, '-').trim() || 'untitled';
-  let candidate = join(dir, `${base}.md`);
+function resolveTarget(dir: string, filename: string, ext = '.md'): string {
+  const extRe = new RegExp(`\\${ext}$`, 'i');
+  const base = filename.replace(extRe, '').replace(/[\\/:*?"<>|]/g, '-').trim() || 'untitled';
+  let candidate = join(dir, `${base}${ext}`);
   for (let n = 2; existsSync(candidate); n++) {
-    candidate = join(dir, `${base} (${n}).md`);
+    candidate = join(dir, `${base} (${n})${ext}`);
   }
   return candidate;
 }
