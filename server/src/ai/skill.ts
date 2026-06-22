@@ -68,6 +68,49 @@ function stripFrontMatter(md: string): string {
   return nl === -1 ? '' : md.slice(nl + 1).trimStart();
 }
 
+/** 通用前言：强调遵循 SKILL，但不强加产出结构（保持 skill-agnostic）。 */
+const GENERIC_HEADER = [
+  '你是公众号推文整理助手。下面是你必须严格遵循的 SKILL 指令与全部参考资料。',
+  '请完全按 SKILL.md 的工作流、取舍标准与红线执行。直接输出 Markdown，不要包在代码块里。',
+  '',
+  '下面是 SKILL 全文与参考资料：',
+].join('\n');
+
+/**
+ * 通用 skill 加载：SKILL.md + references/ 下「全部」*.md（递归、按相对路径排序）内联成 system prompt。
+ * 与 loadSkill 的区别：不限定 references 文件名，适配任意 skill（公众号 skill 的 references 是扁平多文件）。
+ */
+export function loadSkillGeneric(skillPath: string): LoadedSkill {
+  const skillMd = findSkillMd(skillPath);
+  if (!skillMd) throw new Error(`未找到 SKILL.md（路径：${skillPath}）`);
+  const root = dirname(skillMd);
+
+  const parts: string[] = [GENERIC_HEADER];
+  parts.push(section('SKILL.md', stripFrontMatter(readFileSync(skillMd, 'utf8'))));
+
+  const refsDir = join(root, 'references');
+  if (existsSync(refsDir)) {
+    for (const rel of collectMarkdown(refsDir).sort()) {
+      parts.push(section(`references/${rel.replace(/\\/g, '/')}`, readFileSync(join(refsDir, rel), 'utf8')));
+    }
+  }
+  return { systemPrompt: parts.join('\n\n'), root };
+}
+
+/** 递归收集目录下全部 .md，返回相对 dir 的相对路径（跳过 node_modules）。 */
+function collectMarkdown(dir: string, base = dir): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (e.name === 'node_modules') continue;
+      out.push(...collectMarkdown(join(dir, e.name), base));
+    } else if (e.isFile() && e.name.toLowerCase().endsWith('.md')) {
+      out.push(join(dir, e.name).slice(base.length + 1));
+    }
+  }
+  return out;
+}
+
 /** 定位 SKILL.md：先看 skillPath 本身，再按层级向下浅搜（≤maxDepth 层），取最浅的。 */
 function findSkillMd(skillPath: string, maxDepth = 3): string | undefined {
   const direct = join(skillPath, 'SKILL.md');
