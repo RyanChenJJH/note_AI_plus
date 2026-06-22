@@ -2,7 +2,7 @@
 // 点击入口：先淡出当前页（crossfade ≤300ms）再跳目标路径；reduced-motion 直接跳。
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Archive, ArrowRight, Newspaper } from 'lucide-react';
+import { Archive, ArrowRight, Newspaper, PenLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlowOrb } from '@/components/GlowOrb';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -13,7 +13,7 @@ export function Cover() {
   const reduced = useReducedMotion();
   const [leaving, setLeaving] = useState(false);
 
-  function enter(path: '/app' | '/news') {
+  function enter(path: '/app' | '/news' | '/wechat') {
     if (reduced) {
       navigate(path);
       return;
@@ -38,7 +38,7 @@ export function Cover() {
         对话沉淀与资讯获取
       </p>
 
-      <div className="mt-10 grid w-full max-w-xl gap-3 sm:grid-cols-2">
+      <div className="mt-10 grid w-full max-w-xl gap-3 sm:grid-cols-3">
         <Button
           variant="accent"
           size="lg"
@@ -60,6 +60,18 @@ export function Cover() {
           <span className="flex min-w-0 items-center gap-2">
             <Newspaper className="size-4 text-accent" />
             <span className="truncate">AI资讯获取</span>
+          </span>
+          <ArrowRight className="size-4 text-muted-foreground" />
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => enter('/wechat')}
+          className="h-14 justify-between rounded-md px-5 shadow-sm"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <PenLine className="size-4 text-accent" />
+            <span className="truncate">AI推文制作</span>
           </span>
           <ArrowRight className="size-4 text-muted-foreground" />
         </Button>

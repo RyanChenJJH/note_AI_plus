@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Cover } from '@/pages/Cover';
 import { AppShell } from '@/pages/AppShell';
 import { NewsShell } from '@/pages/NewsShell';
+import { WechatShell } from '@/pages/WechatShell';
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
       <Route path="/" element={<Cover />} />
       <Route path="/app" element={<AppShell />} />
       <Route path="/news" element={<NewsShell />} />
+      <Route path="/wechat" element={<WechatShell />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
