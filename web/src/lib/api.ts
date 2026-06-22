@@ -55,6 +55,14 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** 安全提取错误消息：对象有 .message 时返回，否则 '未知错误'。 */
+export function getApiErrorMessage(e: unknown): string {
+  if (typeof e === 'object' && e !== null && 'message' in e && typeof (e as { message?: unknown }).message === 'string') {
+    return (e as { message: string }).message;
+  }
+  return '未知错误';
+}
+
 function isErrorBody(v: unknown): v is { error: string } {
   return typeof v === 'object' && v !== null && 'error' in v && typeof (v as { error?: unknown }).error === 'string';
 }

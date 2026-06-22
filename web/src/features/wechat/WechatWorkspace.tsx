@@ -9,14 +9,20 @@ export function WechatWorkspace() {
   const gen = useWechatGenerate();
   const [editSource, setEditSource] = useState(true);
   const [editTopics, setEditTopics] = useState(true);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const text = await file.text();
-    gen.setSource(text);
-    setEditSource(false); // 读入后默认进视图，可手动切回编辑
+    try {
+      const text = await file.text();
+      gen.setSource(text);
+      setEditSource(false); // 读入后默认进视图，可手动切回编辑
+      setUploadError(null);
+    } catch (err) {
+      setUploadError('读取文件失败：' + (err instanceof Error ? err.message : String(err)));
+    }
     e.target.value = '';
   }
 
@@ -39,6 +45,7 @@ export function WechatWorkspace() {
             </Button>
           </div>
         </header>
+        {uploadError && <div className="mx-4 mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{uploadError}</div>}
         <div className="min-h-0 flex-1">
           <MarkdownEditor value={gen.source} onChange={gen.setSource} editing={editSource} onEditingChange={setEditSource} placeholder="上传或粘贴资讯 md（卡片 + > [!quote]- 原文 折叠块）" />
         </div>

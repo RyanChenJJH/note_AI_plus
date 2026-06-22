@@ -49,6 +49,36 @@ test('POST /api/wechat/plan 有 source 但无 key → 502 且文案含 API Key',
   });
 });
 
+test('PUT /api/wechat/config round-trips', async () => {
+  await withServer(mkdtempSync(join(tmpdir(), 'wx-out-')), async (base) => {
+    const putRes = await fetch(`${base}/api/wechat/config`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ saveDir: '/tmp/new-dir', ai: { model: 'test-model-v2' } }),
+    });
+    assert.equal(putRes.status, 200);
+    const putBody = (await putRes.json()) as { ok: boolean };
+    assert.equal(putBody.ok, true);
+
+    const getRes = await fetch(`${base}/api/wechat/config`);
+    assert.equal(getRes.status, 200);
+    const getCfg = (await getRes.json()) as { saveDir: string; ai: { model: string } };
+    assert.equal(getCfg.saveDir, '/tmp/new-dir');
+    assert.equal(getCfg.ai.model, 'test-model-v2');
+  });
+});
+
+test('POST /api/wechat/plan oversize → 413', async () => {
+  await withServer(mkdtempSync(join(tmpdir(), 'wx-out-')), async (base) => {
+    const res = await fetch(`${base}/api/wechat/plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: 'x'.repeat(500001) }),
+    });
+    assert.equal(res.status, 413);
+  });
+});
+
 test('POST /api/wechat/save 落盘并返回路径；非法 kind → 400', async () => {
   const out = mkdtempSync(join(tmpdir(), 'wx-out-'));
   await withServer(out, async (base) => {

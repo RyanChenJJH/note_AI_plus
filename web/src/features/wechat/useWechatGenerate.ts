@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { postWechatGenerate, postWechatPlan } from './wechatApi';
-import type { ApiError } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/api';
 
 type Status = 'idle' | 'planning' | 'planned' | 'composing' | 'composed';
 
@@ -20,7 +20,7 @@ export function useWechatGenerate() {
       setTopics(r.topics);
       setStatus('planned');
     } catch (e) {
-      setError((e as ApiError).message);
+      setError(getApiErrorMessage(e));
       setStatus('idle');
     }
   }
@@ -34,7 +34,7 @@ export function useWechatGenerate() {
       setDraft(r.draft);
       setStatus('composed');
     } catch (e) {
-      setError((e as ApiError).message);
+      setError(getApiErrorMessage(e));
       setStatus('planned');
     }
   }

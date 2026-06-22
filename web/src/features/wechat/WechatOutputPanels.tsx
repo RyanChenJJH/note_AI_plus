@@ -1,11 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Copy, Save, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownEditor } from '@/components/markdown/MarkdownEditor';
 import { postWechatSave } from './wechatApi';
 import { extractL1 } from './extractL1';
 import { renderWechatHtml, wrapWechatDocument } from './wechatLayout';
-import type { ApiError } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/api';
 
 export function WechatOutputPanels({ draft, onDraftChange }: { draft: string; onDraftChange: (v: string) => void }) {
   const [editDraft, setEditDraft] = useState(false);
@@ -60,7 +60,7 @@ function OutputCard({ title, saveContent, saveKind, toolbar, children }: {
       const r = await postWechatSave(saveContent, saveKind);
       setSavedPath(r.path);
     } catch (e) {
-      setError((e as ApiError).message);
+      setError(getApiErrorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -87,6 +87,8 @@ function OutputCard({ title, saveContent, saveKind, toolbar, children }: {
 
 function CopyButton({ html, plain }: { html: string; plain: string }) {
   const [done, setDone] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
   async function copy() {
     try {
       if (navigator.clipboard && 'write' in navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -98,7 +100,7 @@ function CopyButton({ html, plain }: { html: string; plain: string }) {
         await navigator.clipboard.writeText(plain);
       }
       setDone(true);
-      setTimeout(() => setDone(false), 1500);
+      timerRef.current = setTimeout(() => setDone(false), 1500);
     } catch {
       /* 复制失败静默：用户可手动选中复制 */
     }

@@ -17,6 +17,7 @@ export async function planTopics(
   cfg: WechatConfig,
   provider?: ChatProvider,
 ): Promise<GenResult<'topics'>> {
+  if (!hasText(input.source)) return { error: '资讯内容为空' };
   const user = [
     '【任务】只做"选题评分 + 组稿"，先不要成稿。',
     '按 SKILL 的双门槛 + 三维评分，从下面资讯里精选 2-3 条，给出：选题清单(含评分/落选理由)、封面条目、主线。',
@@ -32,6 +33,7 @@ export async function composeDraft(
   cfg: WechatConfig,
   provider?: ChatProvider,
 ): Promise<GenResult<'draft'>> {
+  if (!hasText(input.source)) return { error: '资讯内容为空' };
   const user = [
     '【任务】按下面"已确认的选题方案"成稿，产出 SKILL 规定的完整结构（含正文、来源风险、合规检查、配图、变现等）。',
     '【输出契约·重要】把"可直接发布的公众号正文(L1)"用一对独立标记包裹：',
@@ -53,7 +55,7 @@ async function runChat(
   userContent: string,
   provider?: ChatProvider,
 ): Promise<{ text: string } | { error: string }> {
-  if (!input(userContent)) return { error: '资讯内容为空' };
+  if (!hasText(userContent)) return { error: '资讯内容为空' };
 
   let systemPrompt: string;
   try {
@@ -97,7 +99,7 @@ async function runChat(
   }
 }
 
-function input(s: string): boolean {
+function hasText(s: string): boolean {
   return typeof s === 'string' && s.trim().length > 0;
 }
 function needsKey(p: WechatConfig['ai']['provider']): boolean {

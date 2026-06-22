@@ -3,14 +3,13 @@ import { Switch } from '@/components/ui/switch';
 import { MarkdownView } from './MarkdownView';
 
 export function MarkdownEditor({
-  value, onChange, editing, onEditingChange, placeholder, minRows = 12,
+  value, onChange, editing, onEditingChange, placeholder,
 }: {
   value: string;
   onChange: (v: string) => void;
   editing: boolean;
   onEditingChange: (v: boolean) => void;
   placeholder?: string;
-  minRows?: number;
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -27,7 +26,6 @@ export function MarkdownEditor({
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange(e.target.value)}
-            rows={minRows}
             className="h-full min-h-[16rem] w-full resize-none rounded-md border border-border bg-background p-3 font-mono text-xs leading-6 text-foreground outline-none focus:ring-1 focus:ring-accent"
           />
         ) : value.trim() ? (

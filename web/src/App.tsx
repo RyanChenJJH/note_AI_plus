@@ -1,4 +1,4 @@
-// 路由表：/ → 封面，/app → 对话档案，/news → AI资讯获取，其余重定向到封面（docs/02 §5）。
+// 路由表：/ → 封面，/app → 对话档案，/news → AI资讯获取，/wechat → AI推文制作，其余重定向到封面（docs/02 §5）。
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Cover } from '@/pages/Cover';
 import { AppShell } from '@/pages/AppShell';

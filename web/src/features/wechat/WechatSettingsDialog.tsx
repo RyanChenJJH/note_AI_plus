@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { getWechatConfig, putWechatConfig } from './wechatApi';
 import type { WechatConfig, WechatProvider } from './wechatTypes';
-import type { ApiError } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/api';
 
 const PROVIDERS: { value: WechatProvider; label: string }[] = [
   { value: 'openai-compatible', label: 'OpenAI 兼容(含DeepSeek)' },
@@ -26,7 +26,7 @@ export function WechatSettingsDialog({ open, onClose, onSaved }: { open: boolean
     setLoading(true);
     getWechatConfig()
       .then((c) => alive && setCfg(c))
-      .catch((e) => alive && setError((e as ApiError).message))
+      .catch((e) => alive && setError(getApiErrorMessage(e)))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
   }, [open]);
@@ -43,7 +43,7 @@ export function WechatSettingsDialog({ open, onClose, onSaved }: { open: boolean
       onSaved?.();
       onClose();
     } catch (e) {
-      setError((e as ApiError).message);
+      setError(getApiErrorMessage(e));
     } finally {
       setSaving(false);
     }

@@ -75,6 +75,27 @@ test('provider 抛错 → error 文案', async () => {
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
+test('模型返回为空 → error', async () => {
+  const base = skillIn(mkdtempSync(join(tmpdir(), 'wx-gen-')));
+  try {
+    const r = await planTopics({ source: '一些资讯' }, cfgWith(base), echo(''));
+    assert.equal('error' in r, true);
+    assert.match((r as { error: string }).error, /模型返回为空/);
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
+test('资讯内容为空 → error', async () => {
+  const base = skillIn(mkdtempSync(join(tmpdir(), 'wx-gen-')));
+  try {
+    let called = false;
+    const spy: ChatProvider = { async chat() { called = true; return 'x'; } };
+    const r = await planTopics({ source: '   ' }, cfgWith(base), spy);
+    assert.equal('error' in r, true);
+    assert.match((r as { error: string }).error, /资讯内容为空/);
+    assert.equal(called, false, 'provider 不应被调用');
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
 test('skill 路径无 SKILL.md → error', async () => {
   const empty = mkdtempSync(join(tmpdir(), 'wx-gen-empty-'));
   try {
