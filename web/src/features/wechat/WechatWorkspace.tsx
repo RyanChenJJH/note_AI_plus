@@ -3,6 +3,7 @@ import { Upload, ListChecks, Sparkles, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownEditor } from '@/components/markdown/MarkdownEditor';
 import { useWechatGenerate } from './useWechatGenerate';
+import { WechatOutputPanels } from './WechatOutputPanels';
 
 export function WechatWorkspace() {
   const gen = useWechatGenerate();
@@ -58,7 +59,9 @@ export function WechatWorkspace() {
         </div>
       </section>
 
-      {/* 原稿 / 排版稿区在 Task 15 接入；composed 后渲染 */}
+      {gen.status === 'composed' && (
+        <WechatOutputPanels draft={gen.draft} onDraftChange={gen.setDraft} />
+      )}
     </main>
   );
 }
