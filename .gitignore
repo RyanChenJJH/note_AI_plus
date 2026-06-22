@@ -11,6 +11,8 @@ server/data/config.json
 # 资讯运行配置与备份（含 apiKey/apifyToken 位）；改用 news-config.example.json + 环境变量
 server/data/news-config.json
 server/data/news-config.*.bak.json
+# 公众号推文配置（含 apiKey 位）；改用 wechat-config.example.json + 环境变量
+server/data/wechat-config.json
 # 资讯运行时状态（run 记录、摘要、运行期配置副本）
 server/data/news-runtime/
 # 已导出索引（本机个人状态）
@@ -39,4 +41,4 @@ pnpm-debug.log*
 Thumbs.db
 
 # ───────── 保留（白名单提醒，仅注释说明，不生效）─────────
-# 保留：server/data/config.example.json、server/data/news-config.example.json（脱敏示例）
+# 保留：server/data/config.example.json、server/data/news-config.example.json、server/data/wechat-config.example.json（脱敏示例）

@@ -1,0 +1,14 @@
+{
+  "skillPath": "E:\\Work2\\AI_Work\\Skill\\my_personal_skill\\chenao_WeChat post",
+  "saveDir": "E:\\Work2\\Obsidians_database\\00_资源库\\08_公众号推文",
+  "ai": {
+    "provider": "openai-compatible",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKey": "",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "model": "deepseek-chat",
+    "temperature": 0.4,
+    "timeoutMs": 120000,
+    "maxTokens": 8192
+  }
+}

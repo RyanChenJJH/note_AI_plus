@@ -57,3 +57,14 @@ export const DEFAULT_SKILL_DIR =
 export function testExportDir(): string {
   return process.env.AIDA_EXPORT_DIR ?? join(import.meta.dirname, '..', 'data', '_exports_test');
 }
+
+/** AI 推文制作配置：server/data/wechat-config.json。 */
+export function wechatConfigPath(): string {
+  return process.env.AIDA_WECHAT_CONFIG ?? join(import.meta.dirname, '..', 'data', 'wechat-config.json');
+}
+
+/** 公众号 skill 默认根目录（含/向下含 SKILL.md）。 */
+export const DEFAULT_WECHAT_SKILL_DIR = 'E:\\Work2\\AI_Work\\Skill\\my_personal_skill\\chenao_WeChat post';
+
+/** 公众号推文默认保存目录。 */
+export const DEFAULT_WECHAT_SAVE_DIR = 'E:\\Work2\\Obsidians_database\\00_资源库\\08_公众号推文';
